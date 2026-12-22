@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build
+        run: for s in */pom.xml; do (cd "$(dirname "$s")" && ./mvnw -B -ntp compile) || exit 1; done
+      - name: Test
+        run: for s in */pom.xml; do (cd "$(dirname "$s")" && ./mvnw -B -ntp test) || exit 1; done
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-reports
+          path: '*/target/surefire-reports/'
+      - name: Package
+        run: for s in */pom.xml; do (cd "$(dirname "$s")" && ./mvnw -B -ntp package -DskipTests) || exit 1; done
