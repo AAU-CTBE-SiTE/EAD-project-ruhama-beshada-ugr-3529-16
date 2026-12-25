@@ -11,5 +11,7 @@ foreach ($i in 1..18) {
 }
 Start-Svc "auth-service"
 Start-Svc "catalog-service"
+Start-Svc "order-service"
 Start-Sleep -Seconds 40
 Start-Svc "api-gateway"
+
