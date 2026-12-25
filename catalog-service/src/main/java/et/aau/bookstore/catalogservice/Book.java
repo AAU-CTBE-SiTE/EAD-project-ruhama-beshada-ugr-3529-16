@@ -37,6 +37,12 @@ public class Book {
         this.category = category;
     }
 
+    public void reserve(int quantity) {
+        if (stock < quantity) throw new ConflictException("Not enough stock for " + title);
+        stock -= quantity;
+    }
+    public void release(int quantity) { stock += quantity; }
+
     public Long getId() { return id; }
     public String getIsbn() { return isbn; }
     public String getTitle() { return title; }
@@ -45,3 +51,4 @@ public class Book {
     public int getStock() { return stock; }
     public Category getCategory() { return category; }
 }
+

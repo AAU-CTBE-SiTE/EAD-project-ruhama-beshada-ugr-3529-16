@@ -30,7 +30,7 @@ public class SecurityConfig {
                 .csrf(c -> c.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers("/actuator/health", "/error").permitAll()
+                        .requestMatchers("/actuator/health", "/error", "/api/stock/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/books/**", "/api/categories/**").authenticated()
                         .requestMatchers("/api/books/**", "/api/categories/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
@@ -53,3 +53,4 @@ public class SecurityConfig {
         res.getWriter().write("{\"status\":" + status + ",\"detail\":\"" + detail + "\"}");
     }
 }
+
