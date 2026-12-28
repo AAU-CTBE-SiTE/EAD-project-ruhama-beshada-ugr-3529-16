@@ -26,3 +26,18 @@ jobs:
           path: '*/target/surefire-reports/'
       - name: Package
         run: for s in */pom.xml; do (cd "$(dirname "$s")" && ./mvnw -B -ntp package -DskipTests) || exit 1; done
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
