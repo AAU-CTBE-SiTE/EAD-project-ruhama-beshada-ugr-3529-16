@@ -1,0 +1,7 @@
+body { font-family: system-ui, sans-serif; max-width: 760px; margin: 0 auto; padding: 16px; }
+nav { display: flex; gap: 16px; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 8px; }
+nav span { margin-left: auto; }
+input, select, button { padding: 7px; margin: 3px; }
+section { border: 1px solid #ccc; border-radius: 6px; padding: 0 12px 12px; margin-top: 12px; }
+td { border: 1px solid #ccc; padding: 4px 8px; }
+.error { color: #b00020; }
