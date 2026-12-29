@@ -1,0 +1,84 @@
+x-env: &env
+  SPRING_PROFILES_ACTIVE: docker
+  CONFIG_SERVER_URL: http://config-server:8888
+  JAVA_TOOL_OPTIONS: -Xmx300m
+  JWT_SECRET: ${JWT_SECRET}
+  DB_PASSWORD: ${DB_PASSWORD}
+  INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+x-hc: &hc { interval: 15s, timeout: 10s, retries: 30, start_period: 40s }
+x-pg: &pg
+  image: postgres:17-alpine
+x-wait: &wait
+  config-server: { condition: service_healthy }
+  discovery-server: { condition: service_healthy }
+
+services:
+  config-server:
+    build: ./config-server
+    environment: *env
+    healthcheck: { <<: *hc, test: ["CMD","wget","-qO-","http://127.0.0.1:8888/actuator/health"] }
+  discovery-server:
+    build: ./discovery-server
+    environment: *env
+    healthcheck: { <<: *hc, test: ["CMD","wget","-qO-","http://127.0.0.1:8761/actuator/health"] }
+  auth-db:
+    <<: *pg
+    environment: { POSTGRES_DB: auth_db, POSTGRES_USER: bookstore, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    volumes: ["auth-data:/var/lib/postgresql/data"]
+    healthcheck: { <<: *hc, test: ["CMD","pg_isready","-U","bookstore","-d","auth_db"] }
+  catalog-db:
+    <<: *pg
+    environment: { POSTGRES_DB: catalog_db, POSTGRES_USER: bookstore, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    volumes: ["catalog-data:/var/lib/postgresql/data"]
+    healthcheck: { <<: *hc, test: ["CMD","pg_isready","-U","bookstore","-d","catalog_db"] }
+  order-db:
+    <<: *pg
+    environment: { POSTGRES_DB: order_db, POSTGRES_USER: bookstore, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    volumes: ["order-data:/var/lib/postgresql/data"]
+    healthcheck: { <<: *hc, test: ["CMD","pg_isready","-U","bookstore","-d","order_db"] }
+  auth-service:
+    build: ./auth-service
+    environment: { <<: *env, ADMIN_EMAIL: "${ADMIN_EMAIL}", ADMIN_PASSWORD: "${ADMIN_PASSWORD}" }
+    depends_on: { <<: *wait, auth-db: { condition: service_healthy } }
+    healthcheck: { <<: *hc, test: ["CMD","wget","-qO-","http://127.0.0.1:8081/actuator/health"] }
+  catalog-service:
+    build: ./catalog-service
+    environment: *env
+    depends_on: { <<: *wait, catalog-db: { condition: service_healthy } }
+    healthcheck: { <<: *hc, test: ["CMD","wget","-qO-","http://127.0.0.1:8082/actuator/health"] }
+  order-service:
+    build: ./order-service
+    environment: *env
+    depends_on: { <<: *wait, order-db: { condition: service_healthy } }
+    healthcheck: { <<: *hc, test: ["CMD","wget","-qO-","http://127.0.0.1:8083/actuator/health"] }
+  ollama:
+    image: ollama/ollama
+    volumes: ["ollama-data:/root/.ollama"]
+    healthcheck: { <<: *hc, test: ["CMD","ollama","list"] }
+  ollama-model:
+    image: ollama/ollama
+    environment: { OLLAMA_HOST: "ollama:11434" }
+    command: ["pull","qwen2.5:3b"]
+    depends_on: { ollama: { condition: service_healthy } }
+  ai-service:
+    build: ./ai-service
+    environment: *env
+    depends_on: { <<: *wait, ollama: { condition: service_healthy } }
+    healthcheck: { <<: *hc, test: ["CMD","wget","-qO-","http://127.0.0.1:8084/actuator/health"] }
+  api-gateway:
+    build: ./api-gateway
+    environment: *env
+    depends_on: *wait
+    ports: ["8080:8080"]
+    healthcheck: { <<: *hc, test: ["CMD","wget","-qO-","http://127.0.0.1:8080/actuator/health"] }
+  frontend:
+    build: ./frontend
+    ports: ["3000:8080"]
+    depends_on: [api-gateway]
+    healthcheck: { <<: *hc, test: ["CMD","wget","-qO-","http://127.0.0.1:8080/"] }
+
+volumes:
+  auth-data:
+  catalog-data:
+  order-data:
+  ollama-data:
