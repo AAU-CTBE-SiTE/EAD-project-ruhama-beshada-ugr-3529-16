@@ -16,13 +16,13 @@ public class CatalogClient {
     private final RestClient http;
     private final String token;
 
-    public CatalogClient(LoadBalancerClient loadBalancer, @Value("${app.internal.token}") String token) {
+    public CatalogClient(io.micrometer.observation.ObservationRegistry registry, LoadBalancerClient loadBalancer, @Value("${app.internal.token}") String token) {
         this.loadBalancer = loadBalancer;
         this.token = token;
         var factory = new JdkClientHttpRequestFactory(
                 HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build());
         factory.setReadTimeout(Duration.ofSeconds(5));
-        this.http = RestClient.builder().requestFactory(factory).build();
+        this.http = RestClient.builder().observationRegistry(registry).requestFactory(factory).build();
     }
 
     public List<ReservedItem> reserve(String orderNumber, List<OrderRequest.Line> items) {
@@ -61,3 +61,5 @@ public class CatalogClient {
 
     record Reservation(String orderNumber, List<OrderRequest.Line> items) {}
 }
+
+

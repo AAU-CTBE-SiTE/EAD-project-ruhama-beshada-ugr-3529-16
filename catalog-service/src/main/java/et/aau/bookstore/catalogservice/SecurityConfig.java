@@ -30,8 +30,8 @@ public class SecurityConfig {
                 .csrf(c -> c.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers("/actuator/health", "/error", "/api/stock/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/books/**", "/api/categories/**").authenticated()
+                        .requestMatchers("/actuator/health", "/error", "/v3/api-docs/**", "/api/stock/**").permitAll()
+                        .requestMatchers("/actuator/refresh").hasRole("ADMIN").requestMatchers(HttpMethod.GET, "/api/books/**", "/api/categories/**").authenticated()
                         .requestMatchers("/api/books/**", "/api/categories/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o
@@ -53,4 +53,6 @@ public class SecurityConfig {
         res.getWriter().write("{\"status\":" + status + ",\"detail\":\"" + detail + "\"}");
     }
 }
+
+
 

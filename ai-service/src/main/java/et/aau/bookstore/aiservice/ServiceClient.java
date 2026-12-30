@@ -8,9 +8,9 @@ import org.springframework.web.client.RestClient;
 @Component
 public class ServiceClient {
     private final LoadBalancerClient loadBalancer;
-    private final RestClient http = RestClient.create();
+    private final RestClient http;
 
-    public ServiceClient(LoadBalancerClient loadBalancer) { this.loadBalancer = loadBalancer; }
+    public ServiceClient(LoadBalancerClient loadBalancer, io.micrometer.observation.ObservationRegistry registry) { this.loadBalancer = loadBalancer; this.http = RestClient.builder().observationRegistry(registry).build(); }
 
     // The caller's own token is forwarded, so each service applies that user's permissions.
     public Map<String, Object> get(String service, String path, String token, Object... values) {
@@ -22,3 +22,5 @@ public class ServiceClient {
                 .body(new ParameterizedTypeReference<Map<String, Object>>() {});
     }
 }
+
+

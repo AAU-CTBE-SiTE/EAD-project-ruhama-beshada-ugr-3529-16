@@ -17,7 +17,7 @@ public class AiService {
     private final ChatClient chat;
     private final ServiceClient client;
     private final long timeoutSeconds;
-    private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+    private final ExecutorService executor = io.micrometer.context.ContextExecutorService.wrap(Executors.newVirtualThreadPerTaskExecutor(), io.micrometer.context.ContextSnapshotFactory.builder().build()::captureAll);
 
     public AiService(ChatClient.Builder builder, ServiceClient client,
                      @Value("${app.ai.timeout-seconds:150}") long timeoutSeconds) {
@@ -53,3 +53,4 @@ public class AiService {
         }
     }
 }
+

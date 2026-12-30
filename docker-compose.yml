@@ -2,6 +2,8 @@ x-env: &env
   SPRING_PROFILES_ACTIVE: docker
   CONFIG_SERVER_URL: http://config-server:8888
   JAVA_TOOL_OPTIONS: -Xmx300m
+  MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+  MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
   JWT_SECRET: ${JWT_SECRET}
   DB_PASSWORD: ${DB_PASSWORD}
   INTERNAL_TOKEN: ${INTERNAL_TOKEN}
@@ -13,6 +15,9 @@ x-wait: &wait
   discovery-server: { condition: service_healthy }
 
 services:
+  jaeger:
+    image: jaegertracing/jaeger:latest
+    ports: ["127.0.0.1:16686:16686"]
   config-server:
     build: ./config-server
     environment: *env
@@ -82,3 +87,6 @@ volumes:
   catalog-data:
   order-data:
   ollama-data:
+
+
+

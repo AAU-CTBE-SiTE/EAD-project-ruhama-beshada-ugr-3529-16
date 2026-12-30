@@ -22,7 +22,7 @@ public class SecurityConfig {
                 .csrf(c -> c.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers("/api/auth/register", "/api/auth/login", "/actuator/health", "/error").permitAll()
+                        .requestMatchers("/api/auth/register", "/api/auth/login", "/actuator/health", "/error", "/v3/api-docs/**").permitAll()
                         .anyRequest().denyAll())
                 .build();
     }
@@ -47,3 +47,4 @@ public class SecurityConfig {
         };
     }
 }
+
