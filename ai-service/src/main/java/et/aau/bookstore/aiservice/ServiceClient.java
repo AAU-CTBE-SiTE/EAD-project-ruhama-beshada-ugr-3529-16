@@ -10,7 +10,7 @@ public class ServiceClient {
     private final LoadBalancerClient loadBalancer;
     private final RestClient http;
 
-    public ServiceClient(LoadBalancerClient loadBalancer, io.micrometer.observation.ObservationRegistry registry) { this.loadBalancer = loadBalancer; this.http = RestClient.builder().observationRegistry(registry).build(); }
+    public ServiceClient(LoadBalancerClient loadBalancer, io.micrometer.observation.ObservationRegistry registry) { this.loadBalancer = loadBalancer; var factory = new org.springframework.http.client.JdkClientHttpRequestFactory(java.net.http.HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(2)).build()); factory.setReadTimeout(java.time.Duration.ofSeconds(5)); this.http = RestClient.builder().observationRegistry(registry).requestFactory(factory).build(); }
 
     // The caller's own token is forwarded, so each service applies that user's permissions.
     public Map<String, Object> get(String service, String path, String token, Object... values) {
@@ -22,5 +22,6 @@ public class ServiceClient {
                 .body(new ParameterizedTypeReference<Map<String, Object>>() {});
     }
 }
+
 
 
