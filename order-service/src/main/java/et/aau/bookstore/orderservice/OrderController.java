@@ -15,7 +15,7 @@ public class OrderController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public OrderResponse create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody OrderRequest request) {
-        return service.create(userId(jwt), request);
+        var created = service.create(userId(jwt), request); org.slf4j.LoggerFactory.getLogger(OrderController.class).info("Order {} created", created.orderNumber()); return created;
     }
 
     @GetMapping
@@ -44,3 +44,4 @@ public class OrderController {
     private static Long userId(Jwt jwt) { return Long.valueOf(jwt.getSubject()); }
     private static boolean admin(Jwt jwt) { return "ADMIN".equals(jwt.getClaimAsString("role")); }
 }
+
